@@ -1,0 +1,31 @@
+version: '3.9'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: interview-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - interview_db:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/interview.db
+      - SECRET_KEY=change-me-in-production
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: interview-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  interview_db:
